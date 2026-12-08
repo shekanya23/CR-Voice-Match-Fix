@@ -20,7 +20,7 @@ jobs:
       - name: Package Magisk/APatch/KSU module
         run: |
           TAG_NAME=${GITHUB_REF#refs/tags/}
-          zip -r9 "cr_gsa_fix-${TAG_NAME}.zip" META-INF module.prop service.sh LICENSE
+          zip -r9 "cr_gsa_fix-${TAG_NAME}.zip" META-INF module.prop service.sh README.md LICENSE
 
       - name: Generate build provenance attestation
         uses: actions/attest-build-provenance@v2
