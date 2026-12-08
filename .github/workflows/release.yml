@@ -1,1 +1,33 @@
+name: Build & Release Module
 
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package Magisk/APatch/KSU module
+        run: |
+          TAG_NAME=${GITHUB_REF#refs/tags/}
+          zip -r9 "cr_gsa_fix-${TAG_NAME}.zip" META-INF module.prop service.sh LICENSE
+
+      - name: Generate build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'cr_gsa_fix-*.zip'
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: cr_gsa_fix-*.zip
