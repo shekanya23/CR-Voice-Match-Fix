@@ -1,0 +1,9 @@
+id=cr_gsa_fix
+name=CR Voice Match Fix
+version=v1.0
+versionCode=1
+author=shekanya
+description=Stops Google Voice Match during calls so any call recorders can record audio
+updateJson=https://github.com/shekanya23/CR-Voice-Match-Fix/blob/main/update.json
+support=https://github.com/shekanya23/CR-Voice-Match-Fix/issues
+donate=https://github.com/shekanya23/CR-Voice-Match-Fix#support--donate
