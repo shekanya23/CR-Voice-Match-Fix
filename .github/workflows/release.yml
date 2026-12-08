@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Version tag (e.g. v1.0.2)'
+        description: 'Version tag (e.g. v1.01)'
         required: true
-        default: 'v1.0.2'
+        default: 'v1.01'
 
 permissions:
   contents: write
@@ -28,8 +28,8 @@ jobs:
       - name: Package module
         id: pkg
         run: |
-          ZIP_NAME="bcr_gsa_fix-${{ inputs.tag }}.zip"
-          zip -r9 "$ZIP_NAME" META-INF module.prop service.sh LICENSE
+          ZIP_NAME="cr_gsa_fix-${{ inputs.tag }}.zip"
+          zip -r9 "$ZIP_NAME" META-INF module.prop service.sh README.md LICENSE
           echo "zip_name=$ZIP_NAME" >> $GITHUB_OUTPUT
 
       - name: Create & Publish Immutable Release
