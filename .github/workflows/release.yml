@@ -1,9 +1,8 @@
 name: Build & Release Module
 
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -17,17 +16,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Package Magisk/APatch/KSU module
+      - name: Package module
+        id: pkg
         run: |
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-          zip -r9 "cr_gsa_fix-${TAG_NAME}.zip" META-INF module.prop service.sh README.md LICENSE
+          TAG_NAME="${GITHUB_REF_NAME}"
+          ZIP_NAME="cr_gsa_fix-${TAG_NAME}.zip"
+          zip -r9 "$ZIP_NAME" META-INF module.prop service.sh README.md LICENSE
+          echo "zip_name=$ZIP_NAME" >> $GITHUB_OUTPUT
 
-      - name: Generate build provenance attestation
-        uses: actions/attest-build-provenance@v2
-        with:
-          subject-path: 'cr_gsa_fix-*.zip'
-
-      - name: Create GitHub Release
+      - name: Upload to Release
         uses: softprops/action-gh-release@v2
         with:
-          files: cr_gsa_fix-*.zip
+          files: ${{ steps.pkg.outputs.zip_name }}
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: '${{ steps.pkg.outputs.zip_name }}'
