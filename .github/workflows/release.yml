@@ -1,9 +1,12 @@
 name: Build & Release Module
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag (e.g. v1.0.2)'
+        required: true
+        default: 'v1.0.2'
 
 permissions:
   contents: write
@@ -15,16 +18,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Create and push tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git tag "${{ inputs.tag }}"
+          git push origin "${{ inputs.tag }}"
+
       - name: Package module
         id: pkg
         run: |
-          TAG_NAME="${GITHUB_REF_NAME}"
-          ZIP_NAME="cr_gsa_fix-${TAG_NAME}.zip"
-          zip -r9 "$ZIP_NAME" META-INF module.prop service.sh README.md LICENSE
+          ZIP_NAME="bcr_gsa_fix-${{ inputs.tag }}.zip"
+          zip -r9 "$ZIP_NAME" META-INF module.prop service.sh LICENSE
           echo "zip_name=$ZIP_NAME" >> $GITHUB_OUTPUT
 
       - name: Create & Publish Immutable Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.tag }}
           files: ${{ steps.pkg.outputs.zip_name }}
           draft: false
