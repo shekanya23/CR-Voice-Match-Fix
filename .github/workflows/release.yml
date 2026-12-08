@@ -19,8 +19,8 @@ jobs:
         id: pkg
         run: |
           TAG_NAME="${GITHUB_REF_NAME}"
-          ZIP_NAME="bcr_gsa_fix-${TAG_NAME}.zip"
-          zip -r9 "$ZIP_NAME" META-INF module.prop service.sh LICENSE
+          ZIP_NAME="cr_gsa_fix-${TAG_NAME}.zip"
+          zip -r9 "$ZIP_NAME" META-INF module.prop service.sh README.md LICENSE
           echo "zip_name=$ZIP_NAME" >> $GITHUB_OUTPUT
 
       - name: Create & Publish Immutable Release
